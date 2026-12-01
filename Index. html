@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuronexus - ChallengeX</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#111827,#312e81);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  color: #1e293b;
+  padding: 28px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #0005;
+}
+
+h1 {
+  text-align: center;
+  color: #4f46e5;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+}
+
+#question {
+  background: #eef2ff;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 20px 0;
+  line-height: 1.5;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3730a3;
+}
+
+.secondary {
+  background: #0f766e;
+}
+
+#result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+#result:empty {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🧠 NURONEXUS</h1>
+<p class="subtitle">ChallengeX Voice Assistant</p>
+
+<div id="question">
+Hello! I am your assistant.
+What problem are you facing?
+</div>
+
+<input
+  type="text"
+  id="answer"
+  placeholder="Type your answer here..."
+>
+
+<button onclick="submitAnswer()">Submit Answer</button>
+
+<button class="secondary" onclick="startVoice()">
+🎤 Speak Your Answer
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+let step = 0;
+
+let answers = {
+  problem: "",
+  duration: "",
+  severity: ""
+};
+
+const questions = [
+  "What problem are you facing?",
+  "How many days have you been facing this problem?",
+  "How serious is this problem? Low, Medium or High?"
+];
+
+function speak(text) {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    speech.rate = 0.9;
+
+    speechSynthesis.speak(speech);
+  }
+}
+
+function submitAnswer() {
+
+  let answer = document.getElementById("answer").value.trim();
+
+  if (answer === "") {
+    alert("Please enter your answer!");
+    return;
+  }
+
+  if (step === 0) {
+    answers.problem = answer;
+  }
+
+  else if (step === 1) {
+    answers.duration = answer;
+  }
+
+  else if (step === 2) {
+    answers.severity = answer;
+  }
+
+  document.getElementById("answer").value = "";
+
+  step++;
+
+  if (step < questions.length) {
+
+    document.getElementById("question").innerText =
+      questions[step];
+
+    speak(questions[step]);
+
+  } else {
+
+    showResult();
+  }
+}
+
+function showResult() {
+
+  let severity = answers.severity.toLowerCase();
+
+  let message = "";
+
+  if (severity.includes("high")) {
+
+    message =
+      "Your problem may need urgent human attention. Please contact a trusted person or qualified professional.";
+
+  }
+
+  else if (severity.includes("medium")) {
+
+    message =
+      "Your problem needs attention. Let's break it into smaller steps and work on a solution.";
+
+  }
+
+  else {
+
+    message =
+      "This appears to be a lower-severity concern based on your answer. Let's try a practical solution and review the result.";
+
+  }
+
+  let finalText =
+    "Problem: " + answers.problem +
+    "<br>Duration: " + answers.duration +
+    "<br>Severity: " + answers.severity +
+    "<br><br><b>Suggested next step:</b> " + message;
+
+  document.getElementById("result").innerHTML = finalText;
+
+  document.getElementById("question").innerText =
+    "Thank you! Your answers have been recorded.";
+
+  speak("Thank you. " + message);
+
+  document.getElementById("answer").disabled = true;
+
+  document.querySelectorAll("button").forEach(button => {
+    button.disabled = true;
+  });
+}
+
+function startVoice() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice recognition is not supported. Please use Chrome or type your answer.");
+    return;
+  }
+
+  let recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+
+    document.getElementById("answer").value =
+      event.results[0][0].transcript;
+
+  };
+
+  recognition.onerror = function() {
+    alert("Could not recognize your voice. Please try again.");
+  };
+
+  recognition.start();
+}
+
+</script>
+
+</body>
+</html>
+
+HTML
